@@ -9,5 +9,6 @@
     ./tools.nix
     ./container.nix
     ./theme.nix
+    ./waydroid.nix
   ];
 }

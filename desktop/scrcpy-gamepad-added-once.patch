@@ -1,0 +1,15 @@
+--- a/app/src/input_manager.c
++++ b/app/src/input_manager.c
+@@ -1046,6 +1046,12 @@
+     }
+ 
+     if (event->type == SDL_EVENT_GAMEPAD_ADDED) {
++        if (SDL_GetGamepadFromID(event->which)) {
++            // Already opened: SDL3 reports gamepads connected at startup,
++            // in addition to the events pushed by init_sdl_gamepads()
++            return;
++        }
++
+         SDL_Gamepad *sdl_gamepad = SDL_OpenGamepad(event->which);
+         if (!sdl_gamepad) {
+             LOGW("Could not open gamepad: %s", SDL_GetError());
