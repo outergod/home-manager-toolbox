@@ -38,6 +38,41 @@ in
     QT_SCALE_FACTOR=2
   '';
 
+  # Element keeps its secrets through Electron's safeStorage, which needs the
+  # Secret Service (oo7-daemon); the sandbox can't reach it otherwise.
+  # libsecret is pinned to it, so the GNOME session, where the Secret portal
+  # exists, uses the same store instead of a file in ~/.var/app
+  # (element-keyring D1). Owned here, so `flatpak override --user
+  # im.riot.Riot` would conflict.
+  xdg.dataFile."flatpak/overrides/im.riot.Riot".text = ''
+    [Session Bus Policy]
+    org.freedesktop.secrets=talk
+
+    [Environment]
+    SECRET_BACKEND=service
+  '';
+
+  # Electron picks its keyring by desktop name and maps Hyprland to none, so
+  # Element would fall back to weaker encryption. This shadows the flatpak's
+  # exported entry (XDG_DATA_HOME comes first) with the keyring selected.
+  # Element records the backend on first start and selects it itself on later
+  # starts, however launched (element-keyring D2). Copied from
+  # /var/lib/flatpak/exports/share/applications/im.riot.Riot.desktop; diff
+  # against it after Element updates.
+  xdg.dataFile."applications/im.riot.Riot.desktop".text = ''
+    [Desktop Entry]
+    Type=Application
+    Name=Element
+    Comment=A Matrix-based instant messaging client
+    Icon=im.riot.Riot
+    Exec=/usr/bin/flatpak run --branch=stable --arch=x86_64 --command=/app/bin/element --file-forwarding im.riot.Riot --password-store=gnome-libsecret @@u %U @@
+    Categories=Network;InstantMessaging;Chat;VideoConference;
+    MimeType=x-scheme-handler/element;x-scheme-handler/io.element.desktop;
+    StartupWMClass=element
+    Keywords=Matrix;matrix.org;chat;irc;communications;talk;riot;vector;
+    X-Flatpak=im.riot.Riot
+  '';
+
   # The Steam runtime probes the IBus portal at every start. IBus doesn't run
   # in Hyprland, so the portal exits with an error, and the failed unit shows
   # up as a notification. The request still fails, just quietly. In GNOME,
