@@ -73,6 +73,19 @@ in
     X-Flatpak=im.riot.Riot
   '';
 
+  # GIO, and with it the portal that flatpak browsers ask about link schemes,
+  # takes MIME registrations only from a directory's mimeinfo.cache. Without
+  # it, the Element entry above would hide the flatpak's handlers for
+  # element:// and io.element.desktop: links, including the login redirect
+  # (element-login-links D1). The directory is shared, so the cache is
+  # rebuilt from all of its entries.
+  home.activation.desktopDatabase = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+    applications=${lib.escapeShellArg "${config.xdg.dataHome}/applications"}
+    if [[ -d $applications ]]; then
+      run ${pkgs.desktop-file-utils}/bin/update-desktop-database "$applications"
+    fi
+  '';
+
   # The Steam runtime probes the IBus portal at every start. IBus doesn't run
   # in Hyprland, so the portal exits with an error, and the failed unit shows
   # up as a notification. The request still fails, just quietly. In GNOME,
