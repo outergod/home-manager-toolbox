@@ -83,7 +83,9 @@ in
 
   xdg.configFile."vicinae/${vicinaeImport}".text = builtins.toJSON {
     # With the default "exclusive", Hyprland refuses to move focus while the
-    # panel is open, so windows behind others can't be raised (D8).
+    # panel is open, so windows behind others can't be raised (D8). The
+    # pointer could then take the keyboard away from the panel;
+    # hypr/focus.lua pauses follow-mouse while it's open.
     launcher_window.layer_shell.keyboard_interactivity = "on_demand";
 
     # Prefixes for the omnibox's other sources. An alias followed by Space
@@ -112,9 +114,11 @@ in
     fi
   '';
 
-  # Ctrl+Space and Super+Space in binds.lua.
+  # Ctrl+Space and Super+Space in binds.lua. A panel opened by a deeplink
+  # doesn't get the keyboard until the pointer touches it; opened first, it
+  # does, and the deeplink then only switches its view.
   desktop.nixLua = {
     launcher = "${lib.getExe vicinae} toggle";
-    windows = "${lib.getExe vicinae} deeplink vicinae://launch/wm/switch-windows";
+    windows = "${lib.getExe vicinae} open && ${lib.getExe vicinae} deeplink vicinae://launch/wm/switch-windows";
   };
 }

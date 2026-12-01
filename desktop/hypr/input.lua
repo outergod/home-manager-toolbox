@@ -1,7 +1,8 @@
 hl.config({
     input = {
         -- Focus follows the pointer. Focusing a window by keyboard or
-        -- launcher warps the pointer to it instead.
+        -- launcher warps the pointer to it instead. Paused while Vicinae's
+        -- panel is open, so typing stays there (focus.lua).
         follow_mouse = 1,
 
         -- Closing the focused window focuses the one focused before it,

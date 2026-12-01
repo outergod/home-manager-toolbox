@@ -1,4 +1,5 @@
 local nix = require("nix")
+local focus = require("focus")
 
 -- Launch through uwsm so apps run as units in the session.
 local function app(cmd)
@@ -73,12 +74,13 @@ hl.bind("SUPER + L", hl.dsp.exec_cmd("loginctl lock-session"))
 
 -- The selected launcher (shell.nix): the omnibox on Ctrl+Space, which is
 -- Cmd+Space on the Kyria in Mac mode, and its list of open windows on
--- Super+Space. Both only talk to the launcher's already running daemon.
+-- Super+Space. Both only talk to the launcher's already running daemon,
+-- and keep the keyboard while open (focus.lua).
 if nix.launcher then
-    hl.bind("CTRL + SPACE", hl.dsp.exec_cmd(nix.launcher))
+    hl.bind("CTRL + SPACE", focus.launcher(nix.launcher))
 end
 if nix.windows then
-    hl.bind("SUPER + SPACE", hl.dsp.exec_cmd(nix.windows))
+    hl.bind("SUPER + SPACE", focus.launcher(nix.windows))
 end
 
 -- Screenshots go to the clipboard and ~/Pictures/Screenshots. Print freezes
