@@ -23,12 +23,25 @@ let
   };
 in
 {
-  # Bitwarden's launcher picks X11 when both display servers are available,
-  # which is blurry at scale 2 and misplaces menus. Wayland works fine. Owned
-  # here, so `flatpak override --user com.bitwarden.desktop` would conflict.
+  # Bitwarden's copy buttons only reach the clipboard from an X11 window:
+  # Hyprland withholds Wayland data-control from flatpaks, and the X11
+  # fallback needs a focused X11 window. Sharp at scale 2 like other X11 apps
+  # (env-hyprland). Explicit, because the launcher's own choice will move to
+  # Wayland upstream. Owned here, so `flatpak override --user
+  # com.bitwarden.desktop` would conflict.
+  #
+  # Since 2026.10 Bitwarden registers its tray icon as
+  # org.freedesktop.StatusNotifierItem-<pid>-1, which the flatpak's own policy
+  # doesn't let it own (journal: "Failed to get the ownership of
+  # org.freedesktop.StatusNotifierItem-2-1: ServiceUnknown"). 2 is the app's
+  # PID inside the sandbox. Exact name, since flatpak only takes `.*`
+  # wildcards on dot-separated segments.
   xdg.dataFile."flatpak/overrides/com.bitwarden.desktop".text = ''
     [Environment]
-    DISPLAY_MODE=WAYLAND
+    DISPLAY_MODE=X11
+
+    [Session Bus Policy]
+    org.freedesktop.StatusNotifierItem-2-1=own
   '';
 
   # Synology Drive is an X11 Qt app, and XWayland doesn't scale X11 apps
