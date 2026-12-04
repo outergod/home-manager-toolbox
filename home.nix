@@ -34,12 +34,13 @@
     ffmpeg
     jdk25
 
-    yaml-language-server
+    yaml-language-server nixd
 
     libheif imagemagick
 
     uv
     gh
+    google-cloud-sdk
     openspec
 
     # # Adds the 'hello' command to your environment. It prints a friendly
